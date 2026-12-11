@@ -1,0 +1,548 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prospecção Local</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: preparo à esquerda (lista e mensagem), fila de envio à direita; uma coluna no celular. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --surface-2:#F4F6F8; --ink:#14202B; --muted:#55657A; --line:#D3DAE1;
+  --accent:#0E7A53; --accent-ink:#FFFFFF; --accent-soft:#DDF1E8;
+  --warn:#8F5600; --warn-soft:#FBEBCF; --info:#1F5FA8; --info-soft:#DDE9F7;
+  --ok:#0E7A53; --ok-soft:#DDF1E8; --off:#55616D; --off-soft:#E4E8EC; --bad:#B3261E;
+  --font-display:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151B; --surface:#161F27; --surface-2:#1C2731; --ink:#E7EDF2; --muted:#93A4B5; --line:#2B3946;
+    --accent:#3FD08F; --accent-ink:#06261A; --accent-soft:#12372A;
+    --warn:#F0B35A; --warn-soft:#3A2B10; --info:#7DB2F0; --info-soft:#14283F;
+    --ok:#3FD08F; --ok-soft:#12372A; --off:#9AA8B5; --off-soft:#242F3A; --bad:#FF8A80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --surface:#161F27; --surface-2:#1C2731; --ink:#E7EDF2; --muted:#93A4B5; --line:#2B3946;
+  --accent:#3FD08F; --accent-ink:#06261A; --accent-soft:#12372A;
+  --warn:#F0B35A; --warn-soft:#3A2B10; --info:#7DB2F0; --info-soft:#14283F;
+  --ok:#3FD08F; --ok-soft:#12372A; --off:#9AA8B5; --off-soft:#242F3A; --bad:#FF8A80;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:22px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{margin-bottom:20px}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(26px,4vw,34px);letter-spacing:-.02em;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.app{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}}
+.side{display:grid;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+h2{font-family:var(--font-display);font-size:18px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:var(--font-mono);font-size:12px;font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px 14px;text-align:center;cursor:pointer;background:var(--surface-2);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop strong{display:block;font-weight:600}
+.drop span{color:var(--muted);font-size:13px}
+.aviso{margin:10px 0 0;font-size:13px;color:var(--muted);min-height:1em}
+.aviso.erro{color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:500;font-size:14px;padding:4px 0}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.field{display:grid;gap:4px;min-width:0}
+label,.lbl{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500}
+select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.5}
+select:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400}
+.check input{width:18px;height:18px;min-height:0;margin-top:2px;accent-color:var(--accent)}
+.btn{font:inherit;font-weight:500;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.small{min-height:34px;padding:5px 10px;font-size:13px}
+.presets,.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-family:var(--font-mono);font-size:12px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.queue{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+.qhead{padding:16px 16px 12px;display:grid;gap:12px}
+.qtitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+.qtitle h2{margin:0}
+.today{font-size:13px;color:var(--muted)}
+.today b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{font:inherit;font-size:13px;font-weight:500;white-space:nowrap;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.tab b{font-family:var(--font-mono);font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.banner{margin:0 16px 12px;padding:10px 12px;border-radius:8px;background:var(--info-soft);color:var(--info);font-size:13px}
+.list{list-style:none;margin:0;padding:0}
+.row{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.who{min-width:0}
+.who strong{display:block;font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px}
+.tel{font-family:var(--font-mono);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{font-family:var(--font-body);font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:var(--off-soft);color:var(--off);border-radius:4px;padding:1px 6px;margin-left:6px}
+.msg{margin:0;color:var(--muted);font-size:14px;white-space:pre-wrap;background:var(--surface-2);border-radius:8px;padding:8px 10px;cursor:pointer;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.msg.open{display:block;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select.status{width:auto;min-height:40px;font-weight:500;margin-left:auto;padding-right:6px}
+select.status[data-s="chamado"]{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+select.status[data-s="respondeu"]{background:var(--info-soft);color:var(--info);border-color:transparent}
+select.status[data-s="fechou"]{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+select.status[data-s="sem"]{background:var(--off-soft);color:var(--off);border-color:transparent}
+.empty{padding:28px 16px 32px;text-align:center;color:var(--muted)}
+.more{padding:14px 16px;border-top:1px solid var(--line);text-align:center}
+.foot{padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Prospecção Local</h1>
+    <p>Suba a planilha, escreva a mensagem e abra cada conversa do WhatsApp já preenchida. Você confere e envia uma a uma.</p>
+  </header>
+
+  <div class="app">
+    <div class="side">
+      <section class="panel" aria-labelledby="h-lista">
+        <h2 id="h-lista"><span class="n">1</span>Lista</h2>
+        <label class="drop" id="drop">
+          <input class="sr" id="arquivo" type="file" accept=".xlsx,.xls,.csv,.txt">
+          <strong>Escolha a planilha da Casa dos Dados</strong>
+          <span>ou arraste o arquivo (.xlsx ou .csv) até aqui</span>
+        </label>
+        <p class="aviso" id="aviso" role="status"></p>
+        <ul class="stats" id="stats"></ul>
+
+        <details id="map" hidden open>
+          <summary>Colunas da planilha</summary>
+          <div class="grid2">
+            <div class="field"><label for="m-tel">Telefone</label><select id="m-tel"></select></div>
+            <div class="field"><label for="m-fan">Nome fantasia</label><select id="m-fan"></select></div>
+            <div class="field"><label for="m-raz">Razão social</label><select id="m-raz"></select></div>
+            <div class="field"><label for="m-cid">Cidade</label><select id="m-cid"></select></div>
+            <div class="field"><label for="m-uf">Estado</label><select id="m-uf"></select></div>
+            <div class="field"><label for="m-abe">Data de abertura</label><select id="m-abe"></select></div>
+          </div>
+          <p class="hint">O nome fantasia vale primeiro. Se estiver vazio, vai a razão social.</p>
+        </details>
+
+        <label class="check" for="fixos"><input type="checkbox" id="fixos">Incluir telefones fixos (podem não ter WhatsApp)</label>
+
+        <details>
+          <summary>Colar só os números</summary>
+          <div class="field" style="margin-top:8px">
+            <label for="colar">Um número por linha</label>
+            <textarea id="colar" rows="4" placeholder="(41) 99812-3345&#10;(43) 99701-2210"></textarea>
+          </div>
+          <p style="margin:10px 0 0"><button class="btn small" id="usar-colados" type="button">Usar estes números</button></p>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="h-msg">
+        <h2 id="h-msg"><span class="n">2</span>Mensagem</h2>
+        <div class="field">
+          <label for="segmento">Segmento (entra em {nicho})</label>
+          <input type="text" id="segmento" placeholder="ex.: eletricistas" autocomplete="off">
+        </div>
+        <div class="presets" role="group" aria-label="Modelos prontos">
+          <button class="btn small" type="button" data-preset="gmn">Google Meu Negócio</button>
+          <button class="btn small" type="button" data-preset="ads">Anúncios</button>
+          <button class="btn small" type="button" data-preset="site">Site</button>
+        </div>
+        <div class="field">
+          <label for="modelo">Texto</label>
+          <textarea id="modelo" rows="11"></textarea>
+        </div>
+        <div class="chips" role="group" aria-label="Inserir campo">
+          <button class="chip" type="button" data-var="empresa">{empresa}</button>
+          <button class="chip" type="button" data-var="cidade">{cidade}</button>
+          <button class="chip" type="button" data-var="estado">{estado}</button>
+          <button class="chip" type="button" data-var="nicho">{nicho}</button>
+        </div>
+        <p class="hint">Separe versões com uma linha contendo só <b>---</b>. Cada empresa recebe uma versão diferente, em rodízio.</p>
+      </section>
+    </div>
+
+    <section class="queue" aria-labelledby="h-env">
+      <div class="qhead">
+        <div class="qtitle">
+          <h2 id="h-env"><span class="n">3</span>Enviar</h2>
+          <span class="today" id="hoje"></span>
+        </div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <p class="banner" id="exemplo" hidden>Dados de exemplo. Os botões do WhatsApp ficam desligados até você subir a sua planilha.</p>
+      <ul class="list" id="lista"></ul>
+      <p class="foot">Mande aos poucos e com textos variados. Disparo em massa pode bloquear o seu número. A planilha é lida neste navegador e não é enviada a lugar nenhum.</p>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var KEY='prospeccao-local-v1';
+
+var PRESETS={
+  gmn:"Oi, tudo bem? Vi que a {empresa} abriu há pouco tempo. Eu ajudo negócios novos de {nicho} a aparecerem no Google e no Maps quando alguém procura o serviço. Posso te mostrar como funciona em 2 minutos?\n---\nOlá! Trabalho com anúncios e presença no Google para negócios locais. Vi que a {empresa} é recente e tenho uma ideia rápida para conseguir os primeiros clientes. Posso explicar por aqui?\n---\nOi! Tudo certo? Encontrei a {empresa} entre as empresas que abriram recentemente. Tenho um passo a passo simples para ela receber contato de cliente novo pelo WhatsApp. Quer que eu te envie?",
+  ads:"Oi, tudo bem? Vi que a {empresa} abriu há pouco. Eu faço anúncios para {nicho} conseguirem clientes pelo WhatsApp. Posso te mostrar como funciona?\n---\nOlá! Parabéns pela abertura da {empresa}. No começo o mais difícil é aparecer para quem já está procurando. Trabalho com anúncios para negócios locais e posso te mostrar um caminho simples. Quer ver?\n---\nOi! Tudo certo? Cuido de anúncios para negócios locais e queria te apresentar uma forma de a {empresa} receber pedidos de orçamento direto no WhatsApp. Posso mandar os detalhes?",
+  site:"Oi, tudo bem? Vi que a {empresa} abriu há pouco tempo. Faço páginas simples para {nicho} que mostram os serviços e levam o cliente direto ao WhatsApp. Posso te mandar um exemplo?\n---\nOlá! Parabéns pela abertura da {empresa}. Uma página única com seus serviços e botão de WhatsApp ajuda a passar confiança para quem ainda não conhece vocês. Quer ver um modelo?\n---\nOi! Tudo certo? Montei um modelo de página para {nicho} que reúne serviços, fotos e contato em um só link. Posso te enviar para dar uma olhada?"
+};
+var STATUS=[['pendente','Pendente'],['chamado','Chamado'],['respondeu','Respondeu'],['fechou','Fechou'],['sem','Sem interesse']];
+var FIELDS=['tel','fan','raz','cid','uf','abe'];
+
+var state={rows:[],st:{total:0,cel:0,fixo:0,inv:0,dup:0},prev:0,isExample:true,fileName:'',raw:null,map:{},
+  template:PRESETS.gmn,segmento:'',status:{},filter:'pendente',limit:50,showFixos:false};
+
+/* ---------- limpeza de dados ---------- */
+var SMALL={de:1,da:1,do:1,das:1,dos:1,e:1,em:1,a:1,o:1,para:1,na:1,no:1};
+var KEEP={ltda:1,me:1,epp:1,mei:1,eireli:1,sa:1,ss:1,tv:1,ii:1,iii:1};
+function caps(s){
+  s=String(s==null?'':s).trim().replace(/\s+/g,' ');
+  if(!s||s!==s.toUpperCase()) return s;
+  return s.toLowerCase().split(' ').map(function(w,i){
+    if(KEEP[w]) return w.toUpperCase();
+    if(i>0&&SMALL[w]) return w;
+    return w.charAt(0).toUpperCase()+w.slice(1);
+  }).join(' ');
+}
+function nice(name){
+  var s=String(name==null?'':name).trim().replace(/^\d{6,}\s+/,'');
+  s=caps(s);
+  var prev;
+  do{prev=s;s=s.replace(/[\s,.-]+(ltda|me|epp|mei|eireli|s\/a|sa|ss)\.?$/i,'')}while(s!==prev);
+  return s.trim();
+}
+function okDDD(x){return /^[1-9][1-9]$/.test(x)}
+function normPhone(raw){
+  var d=String(raw).replace(/\D/g,'');
+  if(!d) return null;
+  d=d.replace(/^0+/,'');
+  if((d.length===12||d.length===13)&&d.indexOf('55')===0) d=d.slice(2);
+  if(d.length===10){
+    var ddd=d.slice(0,2),f=d.charAt(2);
+    if(!okDDD(ddd)) return null;
+    if('6789'.indexOf(f)>=0) return {num:ddd+'9'+d.slice(2),tipo:'cel'};
+    if('2345'.indexOf(f)>=0) return {num:d,tipo:'fixo'};
+    return null;
+  }
+  if(d.length===11&&d.charAt(2)==='9'&&okDDD(d.slice(0,2))) return {num:d,tipo:'cel'};
+  return null;
+}
+function fmtPhone(d){
+  return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+}
+function fmtDate(v){
+  if(v===''||v==null) return '';
+  var p=function(n){return String(n).padStart(2,'0')};
+  if(typeof v==='number'&&v>20000&&v<80000){
+    var dt=new Date(Math.round((v-25569)*86400000));
+    return p(dt.getUTCDate())+'/'+p(dt.getUTCMonth()+1)+'/'+dt.getUTCFullYear();
+  }
+  var s=String(v).trim(), m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?m[3]+'/'+m[2]+'/'+m[1]:s;
+}
+function buildFrom(list){
+  var seen={},rows=[],st={total:0,cel:0,fixo:0,inv:0,dup:0};
+  list.forEach(function(it){
+    st.total++;
+    var cands=String(it.tel==null?'':it.tel).split(/[;,\/|\n]+|\s+e\s+/).map(normPhone).filter(Boolean);
+    var p=cands.filter(function(c){return c.tipo==='cel'})[0]||cands[0];
+    if(!p){st.inv++;return}
+    if(seen[p.num]){st.dup++;return}
+    seen[p.num]=1;
+    if(p.tipo==='cel') st.cel++; else st.fixo++;
+    rows.push({id:p.num,tipo:p.tipo,emp:nice(it.emp),cid:caps(it.cid),uf:String(it.uf==null?'':it.uf).trim().toUpperCase().slice(0,2),abe:fmtDate(it.abe),idx:rows.length});
+  });
+  return {rows:rows,st:st};
+}
+
+/* ---------- leitura de arquivo ---------- */
+function colLetter(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function norm(s){return String(s).toLowerCase().replace(/_/g,' ').normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+function guess(header,tests){
+  for(var t=0;t<tests.length;t++){
+    for(var i=0;i<header.length;i++){ if(tests[t].test(norm(header[i]))) return i; }
+  }
+  return -1;
+}
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  var first=text.split(/\r?\n/,1)[0];
+  var delim=first.split(';').length>first.split(',').length?';':',';
+  var out=[],row=[],cur='',q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(q){ if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i++} else q=false } else cur+=c }
+    else if(c==='"') q=true;
+    else if(c===delim){row.push(cur);cur=''}
+    else if(c==='\n'){row.push(cur);out.push(row);row=[];cur=''}
+    else if(c!=='\r') cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);out.push(row)}
+  return out;
+}
+function setAviso(msg,erro){var a=$('#aviso');a.textContent=msg||'';a.className='aviso'+(erro?' erro':'')}
+async function handleFile(file){
+  if(!file) return;
+  var ext=file.name.split('.').pop().toLowerCase(), aoa;
+  try{
+    if(ext==='csv'||ext==='txt'){ aoa=parseCSV(await file.text()); }
+    else if(typeof XLSX==='undefined'){ setAviso('O leitor de Excel não carregou. Salve a planilha como .csv e tente de novo.',true); return; }
+    else{
+      var wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+      aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
+    }
+  }catch(e){ setAviso('Não consegui ler esse arquivo. Confira se é .xlsx ou .csv.',true); return; }
+  var data=aoa.slice(1).filter(function(r){return r.some(function(c){return String(c).trim()!==''})});
+  if(aoa.length<2||!data.length){ setAviso('A planilha está vazia ou só tem a linha de títulos.',true); return; }
+  var width=data.slice(0,200).reduce(function(m,r){return Math.max(m,r.length)},aoa[0].length);
+  var header=[];for(var i=0;i<width;i++) header.push(i<aoa[0].length?String(aoa[0][i]):'');
+  state.raw={header:header,data:data};
+  state.map={
+    tel:guess(header,[/celular|whatsapp/,/telefone/,/fone|contato/]),
+    fan:guess(header,[/fantasia/]),
+    raz:guess(header,[/razao/,/^nome/]),
+    cid:guess(header,[/^(municipio|cidade)/]),
+    uf:guess(header,[/^(uf|estado)$/]),
+    abe:guess(header,[/abertura/,/inicio.*ativ/])
+  };
+  state.fileName=file.name; state.isExample=false;
+  if(state.map.tel<0) setAviso('Não achei a coluna de telefone sozinho. Escolha ela em "Colunas da planilha".',true);
+  else setAviso('Lendo '+file.name);
+  rebuild();
+}
+function listFromRaw(){
+  var m=state.map;
+  var g=function(r,i){return i>=0&&i<r.length?r[i]:''};
+  return state.raw.data.map(function(r){
+    var fan=String(g(r,m.fan)).trim(), raz=String(g(r,m.raz)).trim();
+    return {tel:g(r,m.tel),emp:fan||raz,cid:g(r,m.cid),uf:g(r,m.uf),abe:g(r,m.abe)};
+  });
+}
+function sampleList(){
+  return [
+    ['Eletro Faísca Instalações Ltda','Curitiba','PR','2026-11-12','(41) 99812-3345'],
+    ['LUZ & CIA ELÉTRICA ME','LONDRINA','PR','2026-11-18','(43) 99701-2210'],
+    ['Rede Viva Eletricidade','Maringá','PR','2026-11-21','(44) 99155-0987'],
+    ['Casa Segura Serviços Elétricos','Ponta Grossa','PR','2026-11-25','(42) 98833-4412'],
+    ['Ampère Reformas e Elétrica','Cascavel','PR','2026-11-27','(45) 3322-1400'],
+    ['Faísca Elétrica Filial','Curitiba','PR','','41 99812 3345'],
+    ['Sem Número Elétrica','Pinhais','PR','','99999']
+  ].map(function(a){return {emp:a[0],cid:a[1],uf:a[2],abe:a[3],tel:a[4]}});
+}
+
+/* ---------- mensagem ---------- */
+function variants(){return state.template.split(/^[ \t]*---[ \t]*$/m).map(function(s){return s.trim()}).filter(Boolean)}
+function msgFor(r,vs){
+  var t=vs.length?vs[r.idx%vs.length]:'';
+  var val={empresa:r.emp||'sua empresa',cidade:r.cid||'sua região',estado:r.uf||'seu estado',nicho:(state.segmento||'').trim()||'seu ramo'};
+  return t.replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(val,k)?val[k]:m});
+}
+
+/* ---------- status ---------- */
+function statusOf(id){return state.status[id]?state.status[id].s:'pendente'}
+function setStatus(id,s){
+  if(s==='pendente'){delete state.status[id]}
+  else{ var old=state.status[id]; state.status[id]={s:s,t:old&&old.t?old.t:Date.now()} }
+  save();
+}
+function todayCount(){
+  var d=new Date();d.setHours(0,0,0,0);var t0=d.getTime(),n=0;
+  for(var k in state.status){var v=state.status[k];if(v.t&&v.t>=t0)n++}
+  return n;
+}
+
+/* ---------- persistência ---------- */
+var saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{
+      localStorage.setItem(KEY,JSON.stringify({v:1,rows:state.isExample?[]:state.rows,st:state.st,fileName:state.fileName,
+        template:state.template,segmento:state.segmento,status:state.status,showFixos:state.showFixos,filter:state.filter,example:state.isExample}));
+    }catch(e){}
+  },300);
+}
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!d||d.v!==1) return false;
+    state.template=d.template||state.template; state.segmento=d.segmento||''; state.status=d.status||{};
+    state.showFixos=!!d.showFixos; state.filter=d.filter||'pendente';
+    if(d.rows&&d.rows.length&&!d.example){state.rows=d.rows;state.st=d.st||state.st;state.fileName=d.fileName||'';state.isExample=false;return true}
+  }catch(e){}
+  return false;
+}
+
+/* ---------- render ---------- */
+function rebuild(){
+  var list=state.raw?listFromRaw():null;
+  if(!list&&state.isExample) list=sampleList();
+  if(list){var res=buildFrom(list);state.rows=res.rows;state.st=res.st}
+  state.prev=state.rows.filter(function(r){return statusOf(r.id)!=='pendente'}).length;
+  state.limit=50;
+  renderSide();renderList();save();
+}
+function renderSide(){
+  var st=state.st;
+  var items=[['linhas',st.total],['celulares',st.cel],['fixos',st.fixo],['sem telefone válido',st.inv],['repetidos',st.dup]];
+  if(!state.isExample&&state.prev) items.push(['já contatados antes',state.prev]);
+  $('#stats').innerHTML=items.map(function(i){return '<li><b>'+i[1]+'</b> '+i[0]+'</li>'}).join('');
+  if(!state.isExample&&state.fileName&&$('#aviso').textContent==='') setAviso('Lista: '+state.fileName);
+  $('#fixos').checked=state.showFixos;
+  $('#exemplo').hidden=!state.isExample;
+  var box=$('#map');
+  if(!state.raw){box.hidden=true}
+  else{
+    box.hidden=false;
+    FIELDS.forEach(function(k){
+      var sel=state.map[k];
+      $('#m-'+k).innerHTML='<option value="-1">— nenhuma —</option>'+state.raw.header.map(function(h,i){
+        var name=String(h).slice(0,28)||'(sem título)';
+        return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+colLetter(i)+' · '+esc(name)+'</option>';
+      }).join('');
+    });
+  }
+}
+function rowHTML(r,vs){
+  var s=statusOf(r.id), msg=msgFor(r,vs);
+  var parts=[];
+  if(r.cid||r.uf) parts.push([r.cid,r.uf].filter(Boolean).join(', '));
+  if(r.abe) parts.push('aberta em '+r.abe);
+  var link='https://wa.me/55'+r.id+'?text='+encodeURIComponent(msg);
+  var open=state.isExample
+    ?'<button class="btn primary" type="button" disabled title="Exemplo: suba a sua planilha">Abrir no WhatsApp</button>'
+    :'<a class="btn primary" data-act="open" href="'+link+'" target="_blank" rel="noopener">Abrir no WhatsApp</a>';
+  return '<li class="row" data-id="'+r.id+'">'+
+    '<div class="top"><div class="who"><strong>'+esc(r.emp||'Empresa sem nome')+'</strong><span class="meta">'+esc(parts.join(' · '))+'</span></div>'+
+    '<span class="tel">'+fmtPhone(r.id)+(r.tipo==='fixo'?'<span class="tag">fixo</span>':'')+'</span></div>'+
+    '<p class="msg" data-act="expand" title="Toque para ver a mensagem inteira">'+esc(msg)+'</p>'+
+    '<div class="actions">'+open+'<button class="btn" type="button" data-act="copy">Copiar mensagem</button>'+
+    '<select class="status" data-s="'+s+'" aria-label="Status de '+esc(r.emp||'empresa')+'">'+
+    STATUS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===s?' selected':'')+'>'+o[1]+'</option>'}).join('')+
+    '</select></div></li>';
+}
+function renderList(){
+  var vs=variants();
+  var vis=state.rows.filter(function(r){return state.showFixos||r.tipo==='cel'});
+  var counts={pendente:0,chamado:0,respondeu:0,fechou:0,sem:0,todos:vis.length};
+  vis.forEach(function(r){counts[statusOf(r.id)]++});
+  var tabs=[['pendente','Pendentes'],['chamado','Chamados'],['respondeu','Responderam'],['fechou','Fecharam'],['todos','Todos']];
+  $('#tabs').innerHTML=tabs.map(function(t){
+    return '<button class="tab" type="button" data-tab="'+t[0]+'" aria-pressed="'+(state.filter===t[0])+'">'+t[1]+'<b>'+counts[t[0]]+'</b></button>';
+  }).join('');
+  var n=todayCount();
+  $('#hoje').innerHTML='Hoje: <b>'+n+'</b> '+(n===1?'conversa iniciada':'conversas iniciadas');
+  var filtered=state.filter==='todos'?vis:vis.filter(function(r){return statusOf(r.id)===state.filter});
+  var shown=filtered.slice(0,state.limit);
+  var html=shown.map(function(r){return rowHTML(r,vs)}).join('');
+  if(!filtered.length){
+    html='<li class="empty">'+(state.filter==='pendente'&&vis.length?'Todos os números desta lista já foram chamados. Veja a aba Chamados para o follow-up.':'Nenhuma empresa nesta aba.')+'</li>';
+  }else if(filtered.length>shown.length){
+    html+='<li class="more"><button class="btn" type="button" data-act="more">Mostrar mais '+Math.min(50,filtered.length-shown.length)+'</button></li>';
+  }
+  $('#lista').innerHTML=html;
+}
+var toastTimer=null;
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2200)}
+function copy(text){
+  var done=function(ok){toast(ok?'Mensagem copiada':'Não consegui copiar. Toque na mensagem e copie à mão.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true)},function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();var ok=false;
+    try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();done(ok);
+  }
+}
+
+/* ---------- eventos ---------- */
+$('#arquivo').addEventListener('change',function(e){handleFile(e.target.files[0]);e.target.value=''});
+var drop=$('#drop');
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){handleFile(e.dataTransfer.files[0])});
+
+FIELDS.forEach(function(k){
+  $('#m-'+k).addEventListener('change',function(e){state.map[k]=parseInt(e.target.value,10);setAviso('');rebuild()});
+});
+$('#fixos').addEventListener('change',function(e){state.showFixos=e.target.checked;state.limit=50;renderList();save()});
+$('#usar-colados').addEventListener('click',function(){
+  var lines=$('#colar').value.split(/\n/).map(function(l){return l.trim()}).filter(Boolean);
+  if(!lines.length){setAviso('Cole pelo menos um número.',true);return}
+  state.raw=null;state.isExample=false;state.fileName='números colados';setAviso('');
+  var res=buildFrom(lines.map(function(l){return {tel:l}}));
+  state.rows=res.rows;state.st=res.st;
+  state.prev=state.rows.filter(function(r){return statusOf(r.id)!=='pendente'}).length;
+  state.limit=50;renderSide();renderList();save();
+});
+
+var modelo=$('#modelo'),seg=$('#segmento');
+modelo.addEventListener('input',function(){state.template=modelo.value;renderList();save()});
+seg.addEventListener('input',function(){state.segmento=seg.value;renderList();save()});
+document.querySelectorAll('[data-preset]').forEach(function(b){
+  b.addEventListener('click',function(){state.template=PRESETS[b.dataset.preset];modelo.value=state.template;renderList();save()});
+});
+document.querySelectorAll('[data-var]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var tag='{'+b.dataset.var+'}',s=modelo.selectionStart==null?modelo.value.length:modelo.selectionStart,e=modelo.selectionEnd==null?s:modelo.selectionEnd;
+    modelo.value=modelo.value.slice(0,s)+tag+modelo.value.slice(e);
+    modelo.focus();modelo.selectionStart=modelo.selectionEnd=s+tag.length;
+    state.template=modelo.value;renderList();save();
+  });
+});
+
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b) return;
+  state.filter=b.dataset.tab;state.limit=50;renderList();save();
+});
+var listEl=$('#lista');
+listEl.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t) return;
+  var li=t.closest('.row'),id=li&&li.dataset.id,act=t.dataset.act;
+  if(act==='more'){state.limit+=50;renderList();return}
+  if(act==='expand'){t.classList.toggle('open');return}
+  var r=state.rows.filter(function(x){return x.id===id})[0];if(!r) return;
+  if(act==='copy'){copy(msgFor(r,variants()));return}
+  if(act==='open'){
+    if(statusOf(id)==='pendente') setStatus(id,'chamado');
+    setTimeout(renderList,500);
+  }
+});
+listEl.addEventListener('change',function(e){
+  if(!e.target.matches('select.status')) return;
+  var li=e.target.closest('.row');
+  setStatus(li.dataset.id,e.target.value);renderList();
+});
+
+/* ---------- início ---------- */
+var had=load();
+modelo.value=state.template;seg.value=state.segmento;
+if(!had){state.isExample=true}
+rebuild();
+})();
+</script>
+
+</body></html>
